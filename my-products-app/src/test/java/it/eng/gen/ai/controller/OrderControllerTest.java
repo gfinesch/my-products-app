@@ -143,6 +143,26 @@ class OrderControllerTest extends AbstractControllerTest {
     }
 
                 @Test
+                void createWithInvalidItemShouldReturn400AndValidationDetails() throws Exception {
+                                String payload = """
+                                                                {
+                                                                        "items": [
+                                                                                { "productId": 0, "quantity": 0 }
+                                                                        ]
+                                                                }
+                                                                """;
+
+                                mockMvc.perform(post("/api/orders")
+                                                                                                .contentType(MediaType.APPLICATION_JSON)
+                                                                                                .content(payload))
+                                                                .andExpect(status().isBadRequest())
+                                                                .andExpect(jsonPath("$.status").value(400))
+                                                                .andExpect(jsonPath("$.message").value("Validation failed"))
+                                                                .andExpect(jsonPath("$.details['items[0].productId']").value("productId must be greater than zero"))
+                                                                .andExpect(jsonPath("$.details['items[0].quantity']").value("quantity must be at least 1"));
+                }
+
+                @Test
                 void createWithInsufficientStockShouldReturn400() throws Exception {
                                 var saved = saveProduct("Keyboard", "49.90", 1);
 

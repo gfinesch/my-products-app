@@ -128,6 +128,24 @@ class ProductControllerTest extends AbstractControllerTest {
                 .andExpect(jsonPath("$.status").value(400));
     }
 
+                @Test
+                void updateWithNonNumericPathIdShouldReturn400AndMessage() throws Exception {
+                                String payload = """
+                                                                {
+                                                                        "name": "Mouse",
+                                                                        "price": 25.00,
+                                                                        "quantity": 1
+                                                                }
+                                                                """;
+
+                                mockMvc.perform(put("/api/products/{id}", "abc")
+                                                                                                .contentType(MediaType.APPLICATION_JSON)
+                                                                                                .content(payload))
+                                                                .andExpect(status().isBadRequest())
+                                                                .andExpect(jsonPath("$.status").value(400))
+                                                                .andExpect(jsonPath("$.message").value("Invalid value 'abc' for parameter 'id'"));
+                }
+
     @Test
     void createWithMalformedJsonShouldReturn400() throws Exception {
         String payload = "{ \"name\": \"Broken\", \"price\": }";
