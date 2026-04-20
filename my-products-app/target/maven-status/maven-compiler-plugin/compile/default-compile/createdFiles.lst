@@ -19,6 +19,7 @@ it\eng\gen\ai\controller\ProductController.class
 it\eng\gen\ai\dto\ProductResponse.class
 it\eng\gen\ai\mapper\OrderMapper.class
 it\eng\gen\ai\repository\ProductRepository.class
+it\eng\gen\ai\validator\OrderValidator$1.class
 it\eng\gen\ai\OrderStatus.class
 it\eng\gen\ai\exception\OrderNotFoundException.class
 it\eng\gen\ai\OrderItem.class

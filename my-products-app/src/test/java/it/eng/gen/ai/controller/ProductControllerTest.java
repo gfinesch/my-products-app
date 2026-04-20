@@ -100,6 +100,24 @@ class ProductControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    void createWithTooManyPriceDecimalsShouldReturn400() throws Exception {
+        String payload = """
+                {
+                  "name": "Laptop",
+                  "price": 999.999,
+                  "quantity": 5
+                }
+                """;
+
+        mockMvc.perform(post("/api/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("product price cannot have more than 2 decimal places"));
+    }
+
+    @Test
     void updateWithInvalidPathIdShouldReturn400() throws Exception {
                 String payload = objectMapper.writeValueAsString(new Product("Mouse", new BigDecimal("25.00"), 1));
 

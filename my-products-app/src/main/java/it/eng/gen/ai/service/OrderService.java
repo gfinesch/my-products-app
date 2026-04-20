@@ -10,6 +10,7 @@ import it.eng.gen.ai.exception.OrderNotFoundException;
 import it.eng.gen.ai.exception.ProductNotFoundException;
 import it.eng.gen.ai.repository.OrderRepository;
 import it.eng.gen.ai.repository.ProductRepository;
+import it.eng.gen.ai.validator.OrderValidator;
 import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -21,14 +22,20 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
+    private final OrderValidator orderValidator;
 
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository) {
+    public OrderService(OrderRepository orderRepository,
+                        ProductRepository productRepository,
+                        OrderValidator orderValidator) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
+        this.orderValidator = orderValidator;
     }
 
     @Transactional
     public Order create(CreateOrderRequest request) {
+        orderValidator.validateCreateRequest(request);
+
         Order order = new Order();
         order.setStatus(OrderStatus.CREATED);
 
@@ -37,6 +44,8 @@ public class OrderService {
         for (CreateOrderItemRequest itemRequest : request.getItems()) {
             Product product = productRepository.findById(itemRequest.getProductId())
                     .orElseThrow(() -> new ProductNotFoundException(itemRequest.getProductId()));
+
+            orderValidator.validateProductAvailability(product, itemRequest.getQuantity());
 
             BigDecimal unitPrice = product.getPrice();
             BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(itemRequest.getQuantity()));
@@ -68,6 +77,8 @@ public class OrderService {
     public Order updateStatus(Long id, OrderStatus status) {
         Order existing = orderRepository.findById(id)
                 .orElseThrow(() -> new OrderNotFoundException(id));
+
+        orderValidator.validateStatusTransition(existing.getStatus(), status);
 
         existing.setStatus(status);
         orderRepository.save(existing);

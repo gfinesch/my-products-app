@@ -141,4 +141,60 @@ class OrderControllerTest extends AbstractControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
     }
+
+                @Test
+                void createWithInsufficientStockShouldReturn400() throws Exception {
+                                var saved = saveProduct("Keyboard", "49.90", 1);
+
+                                String payload = """
+                                                                {
+                                                                        "items": [
+                                                                                { "productId": %d, "quantity": 2 }
+                                                                        ]
+                                                                }
+                                                                """.formatted(saved.getId());
+
+                                mockMvc.perform(post("/api/orders")
+                                                                                                .contentType(MediaType.APPLICATION_JSON)
+                                                                                                .content(payload))
+                                                                .andExpect(status().isBadRequest())
+                                                                .andExpect(jsonPath("$.status").value(400))
+                                                                .andExpect(jsonPath("$.message").value("Insufficient stock for product id %d: requested 2, available 1".formatted(saved.getId())));
+                }
+
+                @Test
+                void updateStatusWithInvalidTransitionShouldReturn400() throws Exception {
+                                var saved = saveProduct("Chair", "80.00", 6);
+
+                                String createPayload = """
+                                                                {
+                                                                        "items": [
+                                                                                { "productId": %d, "quantity": 1 }
+                                                                        ]
+                                                                }
+                                                                """.formatted(saved.getId());
+
+                                String createResponse = mockMvc.perform(post("/api/orders")
+                                                                                                .contentType(MediaType.APPLICATION_JSON)
+                                                                                                .content(createPayload))
+                                                                .andExpect(status().isCreated())
+                                                                .andReturn()
+                                                                .getResponse()
+                                                                .getContentAsString();
+
+                                Long orderId = extractId(createResponse);
+
+                                String patchPayload = """
+                                                                {
+                                                                        "status": "SHIPPED"
+                                                                }
+                                                                """;
+
+                                mockMvc.perform(patch("/api/orders/{id}/status", orderId)
+                                                                                                .contentType(MediaType.APPLICATION_JSON)
+                                                                                                .content(patchPayload))
+                                                                .andExpect(status().isBadRequest())
+                                                                .andExpect(jsonPath("$.status").value(400))
+                                                                .andExpect(jsonPath("$.message").value("Invalid status transition from CREATED to SHIPPED"));
+                }
 }
