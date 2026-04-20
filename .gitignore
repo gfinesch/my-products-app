@@ -1,0 +1,48 @@
+# ===== Java / class files =====
+*.class
+
+# ===== Build outputs =====
+/target/          # Maven
+/build/           # Gradle
+/out/             # IntelliJ / some builds
+bin/              # Eclipse
+
+# ===== Logs =====
+*.log
+
+# ===== Package archives =====
+*.jar
+*.war
+*.ear
+*.nar
+
+# ===== JVM crash logs =====
+hs_err_pid*
+
+# ===== IDEs =====
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Eclipse
+.project
+.classpath
+.settings/
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# VS Code (Java)
+.vscode/
+
+# ===== OS files =====
+.DS_Store
+Thumbs.db
+
+# ===== Misc =====
+*.tmp
+*.swp

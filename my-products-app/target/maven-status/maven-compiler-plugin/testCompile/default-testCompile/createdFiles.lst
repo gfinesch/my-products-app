@@ -1,0 +1,4 @@
+it\eng\gen\ai\AppTest.class
+it\eng\gen\ai\controller\AbstractControllerTest.class
+it\eng\gen\ai\controller\OrderControllerTest.class
+it\eng\gen\ai\controller\ProductControllerTest.class
