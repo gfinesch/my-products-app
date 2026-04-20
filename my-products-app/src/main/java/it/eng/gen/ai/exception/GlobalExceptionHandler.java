@@ -22,19 +22,19 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({ProductNotFoundException.class, OrderNotFoundException.class})
     public ResponseEntity<ErrorResponse> handleNotFound(RuntimeException ex) {
-        LOGGER.warn("Resource not found: {}", ex.getMessage());
+        LOGGER.warn("Resource not found");
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
-        LOGGER.warn("Illegal argument: {}", ex.getMessage());
+        LOGGER.warn("Business validation failed");
         return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
-        LOGGER.warn("Request body validation failed: {}", ex.getMessage());
+        LOGGER.warn("Request body validation failed with {} field errors", ex.getBindingResult().getErrorCount());
         LinkedHashMap<String, String> details = ex.getBindingResult()
                 .getFieldErrors()
                 .stream()
@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ErrorResponse> handleConstraintViolation(ConstraintViolationException ex) {
-        LOGGER.warn("Constraint validation failed: {}", ex.getMessage());
+        LOGGER.warn("Constraint validation failed with {} violations", ex.getConstraintViolations().size());
         LinkedHashMap<String, String> details = ex.getConstraintViolations()
                 .stream()
                 .collect(Collectors.toMap(
@@ -63,14 +63,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        LOGGER.warn("Type mismatch for parameter {}: {}", ex.getName(), ex.getValue());
-        String detailMessage = String.format("Invalid value '%s' for parameter '%s'", ex.getValue(), ex.getName());
+        LOGGER.warn("Type mismatch for parameter {}", ex.getName());
+        String detailMessage = String.format("Invalid value for parameter '%s'", ex.getName());
         return buildResponse(HttpStatus.BAD_REQUEST, detailMessage);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleMalformedBody(HttpMessageNotReadableException ex) {
-        LOGGER.warn("Malformed request body: {}", ex.getMessage());
+        LOGGER.warn("Malformed request body");
         return buildResponse(HttpStatus.BAD_REQUEST, "Malformed request body");
     }
 

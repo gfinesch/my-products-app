@@ -24,10 +24,7 @@ public class OrderValidator {
         }
 
         if (requestedQuantity > product.getQuantity()) {
-            throw new IllegalArgumentException(
-                    "Insufficient stock for product id " + product.getId()
-                            + ": requested " + requestedQuantity
-                            + ", available " + product.getQuantity());
+            throw new IllegalArgumentException("requested quantity is not available");
         }
     }
 
@@ -47,8 +44,7 @@ public class OrderValidator {
         };
 
         if (!validTransition) {
-            throw new IllegalArgumentException(
-                    "Invalid status transition from " + currentStatus + " to " + newStatus);
+            throw new IllegalArgumentException("order status transition is not allowed");
         }
     }
 }
