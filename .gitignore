@@ -9,6 +9,7 @@ bin/              # Eclipse
 
 # ===== Logs =====
 *.log
+.github/hooks/logs/
 
 # ===== Package archives =====
 *.jar

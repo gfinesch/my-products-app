@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": ".github/hooks/scripts/session-banner.sh",
+        "powershell": ".github/hooks/scripts/session-banner.ps1",
+        "timeoutSec": 10
+      }
+    ],
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "bash": ".github/hooks/scripts/log-prompt.sh",
+        "powershell": ".github/hooks/scripts/log-prompt.ps1",
+        "timeoutSec": 10
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": ".github/hooks/scripts/pre-tool-policy.sh",
+        "powershell": ".github/hooks/scripts/pre-tool-policy.ps1",
+        "timeoutSec": 15
+      }
+    ]
+  }
+}
